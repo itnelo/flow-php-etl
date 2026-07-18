@@ -25,7 +25,7 @@ final readonly class TypePriorities
     /**
      * @var array<class-string<Type<mixed>>, int>
      */
-    public const array PRIORITIES = [
+    public const PRIORITIES = [
         UuidType::class => 1,
         IntegerType::class => 2,
         BooleanType::class => 3,
@@ -41,7 +41,7 @@ final readonly class TypePriorities
         XMLElementType::class => 13,
     ];
 
-    public const int UNKNOWN_TYPE_PRIORITY = PHP_INT_MAX;
+    public const UNKNOWN_TYPE_PRIORITY = PHP_INT_MAX;
 
     /**
      * @param array<class-string<Type<mixed>>, int> $priorities

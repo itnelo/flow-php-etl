@@ -26,7 +26,7 @@ final readonly class TypePriorities
     /**
      * @var array<class-string<Entry<mixed>>,int>
      */
-    public const array PRIORITIES = [
+    public const PRIORITIES = [
         UuidEntry::class => 1,
         IntegerEntry::class => 2,
         BooleanEntry::class => 3,

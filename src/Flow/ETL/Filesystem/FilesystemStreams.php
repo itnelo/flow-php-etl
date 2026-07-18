@@ -31,7 +31,7 @@ use function str_replace;
  */
 final class FilesystemStreams implements Countable, IteratorAggregate
 {
-    public const string FLOW_TMP_FILE_PREFIX = '._flow_php_tmp.';
+    public const FLOW_TMP_FILE_PREFIX = '._flow_php_tmp.';
 
     private SaveMode $saveMode = SaveMode::ExceptionIfExists;
 

@@ -4,9 +4,16 @@ declare(strict_types=1);
 
 namespace Flow\ETL\Tests\Unit\Config\Telemetry;
 
+use function count;
 use DateTimeImmutable;
 use Flow\ETL\Config\Telemetry\TelemetryContext;
 use Flow\ETL\Config\Telemetry\TelemetryOptions;
+use function Flow\ETL\DSL\config_builder;
+use function Flow\ETL\DSL\flow_context;
+use function Flow\ETL\DSL\int_entry;
+use function Flow\ETL\DSL\row;
+use function Flow\ETL\DSL\rows;
+use function Flow\ETL\DSL\telemetry_options;
 use Flow\ETL\Loader\StreamLoader;
 use Flow\ETL\Tests\FlowTestCase;
 use Flow\ETL\Transformer\LimitTransformer;
@@ -24,23 +31,15 @@ use Flow\Telemetry\Tracer\TracerProvider;
 use Psr\Clock\ClockInterface;
 use RuntimeException;
 
-use function count;
-use function Flow\ETL\DSL\config_builder;
-use function Flow\ETL\DSL\flow_context;
-use function Flow\ETL\DSL\int_entry;
-use function Flow\ETL\DSL\row;
-use function Flow\ETL\DSL\rows;
-use function Flow\ETL\DSL\telemetry_options;
-
 final class TelemetryContextTest extends FlowTestCase
 {
     public function test_dataframe_batch_processed_tracks_rows_and_memory(): void
     {
-        $spanProcessor = new MemorySpanProcessor(new VoidExporter());
+        $spanProcessor   = new MemorySpanProcessor(new VoidExporter());
         $metricProcessor = new MemoryMetricProcessor(new VoidExporter());
-        $logProcessor = new MemoryLogProcessor(new VoidExporter());
-        $clock = $this->createFrozenClock();
-        $contextStorage = new MemoryContextStorage();
+        $logProcessor    = new MemoryLogProcessor(new VoidExporter());
+        $clock           = $this->createFrozenClock();
+        $contextStorage  = new MemoryContextStorage();
 
         $telemetry = new Telemetry(
             Resource::create(['service.name' => 'flow-test']),
@@ -79,11 +78,11 @@ final class TelemetryContextTest extends FlowTestCase
 
     public function test_dataframe_completed_finalizes_span_with_statistics(): void
     {
-        $spanProcessor = new MemorySpanProcessor(new VoidExporter());
+        $spanProcessor   = new MemorySpanProcessor(new VoidExporter());
         $metricProcessor = new MemoryMetricProcessor(new VoidExporter());
-        $logProcessor = new MemoryLogProcessor(new VoidExporter());
-        $clock = $this->createFrozenClock();
-        $contextStorage = new MemoryContextStorage();
+        $logProcessor    = new MemoryLogProcessor(new VoidExporter());
+        $clock           = $this->createFrozenClock();
+        $contextStorage  = new MemoryContextStorage();
 
         $telemetry = new Telemetry(
             Resource::create(['service.name' => 'flow-test']),
@@ -130,11 +129,11 @@ final class TelemetryContextTest extends FlowTestCase
 
     public function test_dataframe_failed_logs_error_and_sets_span_status(): void
     {
-        $spanProcessor = new MemorySpanProcessor(new VoidExporter());
+        $spanProcessor   = new MemorySpanProcessor(new VoidExporter());
         $metricProcessor = new MemoryMetricProcessor(new VoidExporter());
-        $logProcessor = new MemoryLogProcessor(new VoidExporter());
-        $clock = $this->createFrozenClock();
-        $contextStorage = new MemoryContextStorage();
+        $logProcessor    = new MemoryLogProcessor(new VoidExporter());
+        $clock           = $this->createFrozenClock();
+        $contextStorage  = new MemoryContextStorage();
 
         $telemetry = new Telemetry(
             Resource::create(['service.name' => 'flow-test']),
@@ -181,11 +180,11 @@ final class TelemetryContextTest extends FlowTestCase
 
     public function test_dataframe_started_creates_span_and_logs_debug_message(): void
     {
-        $spanProcessor = new MemorySpanProcessor(new VoidExporter());
+        $spanProcessor   = new MemorySpanProcessor(new VoidExporter());
         $metricProcessor = new MemoryMetricProcessor(new VoidExporter());
-        $logProcessor = new MemoryLogProcessor(new VoidExporter());
-        $clock = $this->createFrozenClock();
-        $contextStorage = new MemoryContextStorage();
+        $logProcessor    = new MemoryLogProcessor(new VoidExporter());
+        $clock           = $this->createFrozenClock();
+        $contextStorage  = new MemoryContextStorage();
 
         $telemetry = new Telemetry(
             Resource::create(['service.name' => 'flow-test']),
@@ -218,11 +217,11 @@ final class TelemetryContextTest extends FlowTestCase
 
     public function test_loading_completed_finalizes_span_with_ok_status(): void
     {
-        $spanProcessor = new MemorySpanProcessor(new VoidExporter());
+        $spanProcessor   = new MemorySpanProcessor(new VoidExporter());
         $metricProcessor = new MemoryMetricProcessor(new VoidExporter());
-        $logProcessor = new MemoryLogProcessor(new VoidExporter());
-        $clock = $this->createFrozenClock();
-        $contextStorage = new MemoryContextStorage();
+        $logProcessor    = new MemoryLogProcessor(new VoidExporter());
+        $clock           = $this->createFrozenClock();
+        $contextStorage  = new MemoryContextStorage();
 
         $telemetry = new Telemetry(
             Resource::create(['service.name' => 'flow-test']),
@@ -260,11 +259,11 @@ final class TelemetryContextTest extends FlowTestCase
 
     public function test_loading_failed_logs_error_and_sets_span_status(): void
     {
-        $spanProcessor = new MemorySpanProcessor(new VoidExporter());
+        $spanProcessor   = new MemorySpanProcessor(new VoidExporter());
         $metricProcessor = new MemoryMetricProcessor(new VoidExporter());
-        $logProcessor = new MemoryLogProcessor(new VoidExporter());
-        $clock = $this->createFrozenClock();
-        $contextStorage = new MemoryContextStorage();
+        $logProcessor    = new MemoryLogProcessor(new VoidExporter());
+        $clock           = $this->createFrozenClock();
+        $contextStorage  = new MemoryContextStorage();
 
         $telemetry = new Telemetry(
             Resource::create(['service.name' => 'flow-test']),
@@ -286,7 +285,7 @@ final class TelemetryContextTest extends FlowTestCase
 
         $telemetryContext->dataFrameStarted($context);
 
-        $loader = new StreamLoader('php://memory');
+        $loader    = new StreamLoader('php://memory');
         $exception = new RuntimeException('Loading failed due to disk error');
 
         $telemetryContext->loadingStarted($loader);
@@ -307,11 +306,11 @@ final class TelemetryContextTest extends FlowTestCase
 
     public function test_loading_started_creates_span_when_trace_loading_enabled(): void
     {
-        $spanProcessor = new MemorySpanProcessor(new VoidExporter());
+        $spanProcessor   = new MemorySpanProcessor(new VoidExporter());
         $metricProcessor = new MemoryMetricProcessor(new VoidExporter());
-        $logProcessor = new MemoryLogProcessor(new VoidExporter());
-        $clock = $this->createFrozenClock();
-        $contextStorage = new MemoryContextStorage();
+        $logProcessor    = new MemoryLogProcessor(new VoidExporter());
+        $clock           = $this->createFrozenClock();
+        $contextStorage  = new MemoryContextStorage();
 
         $telemetry = new Telemetry(
             Resource::create(['service.name' => 'flow-test']),
@@ -344,11 +343,11 @@ final class TelemetryContextTest extends FlowTestCase
 
     public function test_loading_started_does_not_create_span_when_trace_loading_disabled(): void
     {
-        $spanProcessor = new MemorySpanProcessor(new VoidExporter());
+        $spanProcessor   = new MemorySpanProcessor(new VoidExporter());
         $metricProcessor = new MemoryMetricProcessor(new VoidExporter());
-        $logProcessor = new MemoryLogProcessor(new VoidExporter());
-        $clock = $this->createFrozenClock();
-        $contextStorage = new MemoryContextStorage();
+        $logProcessor    = new MemoryLogProcessor(new VoidExporter());
+        $clock           = $this->createFrozenClock();
+        $contextStorage  = new MemoryContextStorage();
 
         $telemetry = new Telemetry(
             Resource::create(['service.name' => 'flow-test']),
@@ -380,11 +379,11 @@ final class TelemetryContextTest extends FlowTestCase
 
     public function test_metrics_collected_when_collect_metrics_enabled(): void
     {
-        $spanProcessor = new MemorySpanProcessor(new VoidExporter());
+        $spanProcessor   = new MemorySpanProcessor(new VoidExporter());
         $metricProcessor = new MemoryMetricProcessor(new VoidExporter());
-        $logProcessor = new MemoryLogProcessor(new VoidExporter());
-        $clock = $this->createFrozenClock();
-        $contextStorage = new MemoryContextStorage();
+        $logProcessor    = new MemoryLogProcessor(new VoidExporter());
+        $clock           = $this->createFrozenClock();
+        $contextStorage  = new MemoryContextStorage();
 
         $telemetry = new Telemetry(
             Resource::create(['service.name' => 'flow-test']),
@@ -411,7 +410,7 @@ final class TelemetryContextTest extends FlowTestCase
         $telemetryContext->dataFrameCompleted($context);
         $telemetry->flush();
 
-        $counterMetrics = $metricProcessor->metricsWithName('flow.etl.rows.processed');
+        $counterMetrics    = $metricProcessor->metricsWithName('flow.etl.rows.processed');
         $throughputMetrics = $metricProcessor->metricsWithName('flow.etl.rows.throughput');
 
         static::assertNotEmpty($counterMetrics, 'Counter should be created when metrics enabled');
@@ -420,11 +419,11 @@ final class TelemetryContextTest extends FlowTestCase
 
     public function test_metrics_include_dataframe_name_attribute(): void
     {
-        $spanProcessor = new MemorySpanProcessor(new VoidExporter());
+        $spanProcessor   = new MemorySpanProcessor(new VoidExporter());
         $metricProcessor = new MemoryMetricProcessor(new VoidExporter());
-        $logProcessor = new MemoryLogProcessor(new VoidExporter());
-        $clock = $this->createFrozenClock();
-        $contextStorage = new MemoryContextStorage();
+        $logProcessor    = new MemoryLogProcessor(new VoidExporter());
+        $clock           = $this->createFrozenClock();
+        $contextStorage  = new MemoryContextStorage();
 
         $telemetry = new Telemetry(
             Resource::create(['service.name' => 'flow-test']),
@@ -443,7 +442,8 @@ final class TelemetryContextTest extends FlowTestCase
         $config = config_builder()
             ->name('my_custom_dataframe')
             ->withTelemetry($telemetry, telemetry_options(collect_metrics: true))
-            ->build();
+            ->build()
+        ;
 
         $context = flow_context($config);
 
@@ -454,7 +454,7 @@ final class TelemetryContextTest extends FlowTestCase
         $telemetryContext->dataFrameCompleted($context);
         $telemetry->flush();
 
-        $counterMetrics = $metricProcessor->metricsWithName('flow.etl.rows.processed');
+        $counterMetrics    = $metricProcessor->metricsWithName('flow.etl.rows.processed');
         $throughputMetrics = $metricProcessor->metricsWithName('flow.etl.rows.throughput');
 
         static::assertCount(1, $counterMetrics);
@@ -467,11 +467,11 @@ final class TelemetryContextTest extends FlowTestCase
 
     public function test_metrics_not_collected_when_collect_metrics_disabled(): void
     {
-        $spanProcessor = new MemorySpanProcessor(new VoidExporter());
+        $spanProcessor   = new MemorySpanProcessor(new VoidExporter());
         $metricProcessor = new MemoryMetricProcessor(new VoidExporter());
-        $logProcessor = new MemoryLogProcessor(new VoidExporter());
-        $clock = $this->createFrozenClock();
-        $contextStorage = new MemoryContextStorage();
+        $logProcessor    = new MemoryLogProcessor(new VoidExporter());
+        $clock           = $this->createFrozenClock();
+        $contextStorage  = new MemoryContextStorage();
 
         $telemetry = new Telemetry(
             Resource::create(['service.name' => 'flow-test']),
@@ -503,11 +503,11 @@ final class TelemetryContextTest extends FlowTestCase
 
     public function test_transformation_completed_finalizes_span(): void
     {
-        $spanProcessor = new MemorySpanProcessor(new VoidExporter());
+        $spanProcessor   = new MemorySpanProcessor(new VoidExporter());
         $metricProcessor = new MemoryMetricProcessor(new VoidExporter());
-        $logProcessor = new MemoryLogProcessor(new VoidExporter());
-        $clock = $this->createFrozenClock();
-        $contextStorage = new MemoryContextStorage();
+        $logProcessor    = new MemoryLogProcessor(new VoidExporter());
+        $clock           = $this->createFrozenClock();
+        $contextStorage  = new MemoryContextStorage();
 
         $telemetry = new Telemetry(
             Resource::create(['service.name' => 'flow-test']),
@@ -545,11 +545,11 @@ final class TelemetryContextTest extends FlowTestCase
 
     public function test_transformation_failed_logs_error_and_sets_span_status(): void
     {
-        $spanProcessor = new MemorySpanProcessor(new VoidExporter());
+        $spanProcessor   = new MemorySpanProcessor(new VoidExporter());
         $metricProcessor = new MemoryMetricProcessor(new VoidExporter());
-        $logProcessor = new MemoryLogProcessor(new VoidExporter());
-        $clock = $this->createFrozenClock();
-        $contextStorage = new MemoryContextStorage();
+        $logProcessor    = new MemoryLogProcessor(new VoidExporter());
+        $clock           = $this->createFrozenClock();
+        $contextStorage  = new MemoryContextStorage();
 
         $telemetry = new Telemetry(
             Resource::create(['service.name' => 'flow-test']),
@@ -572,7 +572,7 @@ final class TelemetryContextTest extends FlowTestCase
         $telemetryContext->dataFrameStarted($context);
 
         $transformer = new LimitTransformer(10);
-        $exception = new RuntimeException('Transformation failed');
+        $exception   = new RuntimeException('Transformation failed');
 
         $telemetryContext->transformationStarted($transformer);
         $telemetryContext->transformationFailed($transformer, $exception);
@@ -592,11 +592,11 @@ final class TelemetryContextTest extends FlowTestCase
 
     public function test_transformation_started_creates_span_when_trace_transformations_enabled(): void
     {
-        $spanProcessor = new MemorySpanProcessor(new VoidExporter());
+        $spanProcessor   = new MemorySpanProcessor(new VoidExporter());
         $metricProcessor = new MemoryMetricProcessor(new VoidExporter());
-        $logProcessor = new MemoryLogProcessor(new VoidExporter());
-        $clock = $this->createFrozenClock();
-        $contextStorage = new MemoryContextStorage();
+        $logProcessor    = new MemoryLogProcessor(new VoidExporter());
+        $clock           = $this->createFrozenClock();
+        $contextStorage  = new MemoryContextStorage();
 
         $telemetry = new Telemetry(
             Resource::create(['service.name' => 'flow-test']),
@@ -629,11 +629,11 @@ final class TelemetryContextTest extends FlowTestCase
 
     public function test_transformation_started_does_not_create_span_when_trace_transformations_disabled(): void
     {
-        $spanProcessor = new MemorySpanProcessor(new VoidExporter());
+        $spanProcessor   = new MemorySpanProcessor(new VoidExporter());
         $metricProcessor = new MemoryMetricProcessor(new VoidExporter());
-        $logProcessor = new MemoryLogProcessor(new VoidExporter());
-        $clock = $this->createFrozenClock();
-        $contextStorage = new MemoryContextStorage();
+        $logProcessor    = new MemoryLogProcessor(new VoidExporter());
+        $clock           = $this->createFrozenClock();
+        $contextStorage  = new MemoryContextStorage();
 
         $telemetry = new Telemetry(
             Resource::create(['service.name' => 'flow-test']),
@@ -665,10 +665,12 @@ final class TelemetryContextTest extends FlowTestCase
 
     private function createFrozenClock(DateTimeImmutable $now = new DateTimeImmutable()): ClockInterface
     {
-        return new readonly class($now) implements ClockInterface {
+        // anonymous readonly class is PHP 8.3+; plain anonymous class keeps PHP 8.2 compatibility
+        return new class($now) implements ClockInterface {
             public function __construct(
                 private DateTimeImmutable $now,
-            ) {}
+            ) {
+            }
 
             public function now(): DateTimeImmutable
             {
